@@ -1,0 +1,344 @@
+Clinicals 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakimi Clinical Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 15px; line-height: 1.6; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+        .tab-button {
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tab-button.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .tab-content.active { display: block; }
+        form { display: grid; gap: 12px; margin-bottom: 25px; }
+        input, select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            padding: 14px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active { background: #219653; transform: scale(0.98); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #ecf0f1; }
+        .alert { padding: 10px; margin: 10px 0; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <h1>🩺 Clinical Management </h1>
+
+    <div class="tabs">
+        <div class="tab-button active" onclick="openTab(0)">Patients</div>
+        <div class="tab-button" onclick="openTab(1)">Visits</div>
+        <div class="tab-button" onclick="openTab(2)">Tests</div>
+        <div class="tab-button" onclick="openTab(3)">Drugs</div>
+        <div class="tab-button" onclick="openTab(4)">Billing & Debts</div>
+    </div>
+
+    <!-- PATIENTS TAB -->
+    <div id="tab0" class="tab-content active">
+        <h2>Register New Patient</h2>
+        <form id="patientForm">
+            <input type="text" id="pName" placeholder="Full Name" required>
+            <input type="number" id="pAge" placeholder="Age">
+            <input type="text" id="pGender" placeholder="Gender (M/F)">
+            <input type="tel" id="pContact" placeholder="Phone Number">
+            <input type="text" id="pAddress" placeholder="Address">
+            <button type="button" onclick="addPatient()">Register Patient</button>
+        </form>
+        <h3>Patients List</h3>
+        <table id="patientTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- VISITS TAB -->
+    <div id="tab1" class="tab-content">
+        <h2>Record Visit</h2>
+        <form>
+            <input type="number" id="vPatientId" placeholder="Patient ID" required>
+            <input type="text" id="vReason" placeholder="Reason for Visit">
+            <button type="button" onclick="addVisit()">Record Visit</button>
+        </form>
+        <h3>Visits History</h3>
+        <table id="visitTable">
+            <thead><tr><th>Visit ID</th><th>Patient ID</th><th>Date</th><th>Reason</th><th>Total Cost</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- TESTS TAB -->
+    <div id="tab2" class="tab-content">
+        <h2>Record Test</h2>
+        <form>
+            <input type="number" id="tVisitId" placeholder="Visit ID" required>
+            <input type="text" id="tName" placeholder="Test Name">
+            <input type="text" id="tResult" placeholder="Result">
+            <input type="number" id="tCost" placeholder="Cost (₦)" step="0.01">
+            <button type="button" onclick="addTest()">Add Test</button>
+        </form>
+        <h3>Tests Record</h3>
+        <table id="testTable">
+            <thead><tr><th>Test ID</th><th>Visit ID</th><th>Test</th><th>Result</th><th>Cost</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- DRUGS TAB -->
+    <div id="tab3" class="tab-content">
+        <h2>Drugs Inventory</h2>
+        <form>
+            <input type="text" id="dName" placeholder="Drug Name" required>
+            <input type="number" id="dPrice" placeholder="Price (₦)" step="0.01">
+            <input type="number" id="dStock" placeholder="Stock">
+            <button type="button" onclick="addDrug()">Add Drug</button>
+        </form>
+        <h3>Available Drugs</h3>
+        <table id="drugTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- BILLING TAB -->
+    <div id="tab4" class="tab-content">
+        <h2>Billing & Debts</h2>
+        <form>
+            <input type="number" id="bVisitId" placeholder="Visit ID" required>
+            <input type="number" id="bAmount" placeholder="Amount Paid (₦)" step="0.01">
+            <button type="button" onclick="recordPayment()">Record Payment</button>
+        </form>
+        <h3>Outstanding Debts</h3>
+        <table id="debtTable">
+            <thead><tr><th>Visit ID</th><th>Patient ID</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        // Data Storage
+        let patients = JSON.parse(localStorage.getItem('clinic_patients')) || [];
+        let visits = JSON.parse(localStorage.getItem('clinic_visits')) || [];
+        let tests = JSON.parse(localStorage.getItem('clinic_tests')) || [];
+        let drugs = JSON.parse(localStorage.getItem('clinic_drugs')) || [];
+        let payments = JSON.parse(localStorage.getItem('clinic_payments')) || [];
+
+        let nextPatientId = patients.length ? Math.max(...patients.map(p => p.id)) + 1 : 1;
+        let nextVisitId = visits.length ? Math.max(...visits.map(v => v.id)) + 1 : 1;
+        let nextTestId = tests.length ? Math.max(...tests.map(t => t.id)) + 1 : 1;
+        let nextDrugId = drugs.length ? Math.max(...drugs.map(d => d.id)) + 1 : 1;
+
+        function saveData() {
+            localStorage.setItem('clinic_patients', JSON.stringify(patients));
+            localStorage.setItem('clinic_visits', JSON.stringify(visits));
+            localStorage.setItem('clinic_tests', JSON.stringify(tests));
+            localStorage.setItem('clinic_drugs', JSON.stringify(drugs));
+            localStorage.setItem('clinic_payments', JSON.stringify(payments));
+        }
+
+        function openTab(n) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab' + n).classList.add('active');
+            document.querySelectorAll('.tab-button').forEach((btn, i) => btn.classList.toggle('active', i === n));
+            if (n === 0) renderPatients();
+            if (n === 1) renderVisits();
+            if (n === 2) renderTests();
+            if (n === 3) renderDrugs();
+            if (n === 4) renderDebts();
+        }
+
+        // Patients
+        function addPatient() {
+            const name = document.getElementById('pName').value.trim();
+            if (!name) return alert("Name is required!");
+            patients.push({
+                id: nextPatientId++,
+                name: name,
+                age: document.getElementById('pAge').value,
+                gender: document.getElementById('pGender').value,
+                contact: document.getElementById('pContact').value,
+                address: document.getElementById('pAddress').value,
+                date: new Date().toLocaleString()
+            });
+            saveData();
+            renderPatients();
+            document.getElementById('patientForm').reset();
+            alert("✅ Patient Registered!");
+        }
+
+        function renderPatients() {
+            const tbody = document.querySelector('#patientTable tbody');
+            tbody.innerHTML = patients.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.age}</td>
+                    <td>${p.gender}</td>
+                    <td>${p.contact}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Visits
+        function addVisit() {
+            const pid = parseInt(document.getElementById('vPatientId').value);
+            if (!patients.find(p => p.id === pid)) return alert("Invalid Patient ID");
+            visits.push({
+                id: nextVisitId++,
+                patientId: pid,
+                date: new Date().toLocaleString(),
+                reason: document.getElementById('vReason').value,
+                totalCost: 0
+            });
+            saveData();
+            renderVisits();
+            alert("Visit Recorded!");
+        }
+
+        function renderVisits() {
+            const tbody = document.querySelector('#visitTable tbody');
+            tbody.innerHTML = visits.map(v => `
+                <tr>
+                    <td>${v.id}</td>
+                    <td>${v.patientId}</td>
+                    <td>${v.date}</td>
+                    <td>${v.reason}</td>
+                    <td>₦${v.totalCost}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Tests
+        function addTest() {
+            const vid = parseInt(document.getElementById('tVisitId').value);
+            const visit = visits.find(v => v.id === vid);
+            if (!visit) return alert("Visit not found");
+            const cost = parseFloat(document.getElementById('tCost').value) || 0;
+            tests.push({
+                id: nextTestId++,
+                visitId: vid,
+                name: document.getElementById('tName').value,
+                result: document.getElementById('tResult').value,
+                cost: cost
+            });
+            visit.totalCost = (visit.totalCost || 0) + cost;
+            saveData();
+            renderTests();
+            renderVisits();
+            alert("Test Added!");
+        }
+
+        function renderTests() {
+            const tbody = document.querySelector('#testTable tbody');
+            tbody.innerHTML = tests.map(t => `
+                <tr>
+                    <td>${t.id}</td>
+                    <td>${t.visitId}</td>
+                    <td>${t.name}</td>
+                    <td>${t.result}</td>
+                    <td>₦${t.cost}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Drugs
+        function addDrug() {
+            const name = document.getElementById('dName').value.trim();
+            if (!name) return alert("Drug name required");
+            const price = parseFloat(document.getElementById('dPrice').value) || 0;
+            const stock = parseInt(document.getElementById('dStock').value) || 0;
+            const existing = drugs.find(d => d.name.toLowerCase() === name.toLowerCase());
+            if (existing) {
+                existing.stock += stock;
+            } else {
+                drugs.push({id: nextDrugId++, name, price, stock});
+            }
+            saveData();
+            renderDrugs();
+            alert("Drug Added!");
+        }
+
+        function renderDrugs() {
+            const tbody = document.querySelector('#drugTable tbody');
+            tbody.innerHTML = drugs.map(d => `
+                <tr>
+                    <td>${d.id}</td>
+                    <td>${d.name}</td>
+                    <td>₦${d.price}</td>
+                    <td>${d.stock}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Billing
+        function recordPayment() {
+            const vid = parseInt(document.getElementById('bVisitId').value);
+            const amount = parseFloat(document.getElementById('bAmount').value) || 0;
+            const visit = visits.find(v => v.id === vid);
+            if (!visit) return alert("Visit not found");
+            payments.push({visitId: vid, amount, date: new Date().toLocaleString()});
+            saveData();
+            renderDebts();
+            alert(`₦${amount} Payment Recorded!`);
+        }
+
+        function renderDebts() {
+            const tbody = document.querySelector('#debtTable tbody');
+            tbody.innerHTML = '';
+            visits.forEach(v => {
+                const paid = payments.filter(p => p.visitId === v.id).reduce((sum, p) => sum + p.amount, 0);
+                const balance = (v.totalCost || 0) - paid;
+                if (balance > 0) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${v.id}</td>
+                            <td>${v.patientId}</td>
+                            <td>₦${v.totalCost}</td>
+                            <td>₦${paid}</td>
+                            <td style="color:red;">₦${balance}</td>
+                        </tr>`;
+                }
+            });
+        }
+
+        // Initialize
+        renderPatients();
+        renderVisits();
+        renderTests();
+        renderDrugs();
+        renderDebts();
+    </script>
+</body>
+</html>
